@@ -295,10 +295,11 @@
       gap: 14px;
     }
 
-    .phone-icon-wrap {
-      width: 56px;
-      height: 56px;
-      border-radius: 14px;
+    .boss-icon-box {
+      position: relative;
+      width: 72px;
+      height: 72px;
+      border-radius: 16px;
       background: var(--bg-inset);
       border: 1px solid var(--border);
       display: flex;
@@ -308,20 +309,179 @@
       transition: border-color 0.2s ease, box-shadow 0.2s ease;
     }
 
-    .phone-icon-wrap.is-active {
+    .boss-icon-box.is-active {
       border-color: rgba(56, 189, 248, 0.6);
       box-shadow: 0 0 18px rgba(56, 189, 248, 0.2);
     }
 
-    .phone-icon-wrap.is-complete {
+    .boss-icon-box.is-complete {
       border-color: rgba(63, 185, 80, 0.75);
       box-shadow: 0 0 22px rgba(63, 185, 80, 0.3);
     }
 
-    .phone-svg {
-      width: 34px;
-      height: 34px;
+    .boss-icon-box.is-hit {
+      animation: boss-hit 0.2s ease-out;
+    }
+
+    .boss-icon-box.is-shatter {
+      animation: boss-shatter 0.42s cubic-bezier(0.22, 0.61, 0.36, 1);
+    }
+
+    @keyframes boss-hit {
+      0% { transform: scale(1) rotate(0deg); }
+      35% { transform: scale(0.9) rotate(-6deg); }
+      70% { transform: scale(1.06) rotate(4deg); }
+      100% { transform: scale(1) rotate(0deg); }
+    }
+
+    @keyframes boss-shatter {
+      0% { transform: scale(1); filter: brightness(1); }
+      30% { transform: scale(1.16) rotate(-5deg); filter: brightness(1.8); }
+      100% { transform: scale(1); filter: brightness(1); }
+    }
+
+    .boss-svg {
+      width: 46px;
+      height: 46px;
       display: block;
+      transition: transform 0.15s ease, opacity 0.15s ease;
+    }
+
+    .boss-svg.is-shattered {
+      opacity: 0.28;
+      transform: scale(0.86);
+      filter: grayscale(0.8);
+    }
+
+    .boss-crack {
+      position: absolute;
+      inset: 6px;
+      width: 60px;
+      height: 60px;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.15s ease;
+    }
+
+    .boss-crack.is-cracked {
+      opacity: 0.95;
+    }
+
+    .shard-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      overflow: visible;
+      z-index: 5;
+    }
+
+    .shard-piece {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 9px;
+      height: 9px;
+      border-radius: 2px;
+      background-color: var(--shard-color, #38bdf8);
+      animation: shard-fly 0.58s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes shard-fly {
+      0% {
+        transform: translate3d(-50%, -50%, 0) scale(1) rotate(0deg);
+        opacity: 1;
+      }
+      100% {
+        transform: translate3d(calc(-50% + var(--sx, 0px)), calc(-50% + var(--sy, 0px)), 0) scale(0.25) rotate(var(--srot, 180deg));
+        opacity: 0;
+      }
+    }
+
+    .boss-meta {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 4px;
+    }
+
+    .boss-tier {
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(250, 204, 21, 0.15);
+      border: 1px solid rgba(250, 204, 21, 0.45);
+      color: var(--accent-gold);
+    }
+
+    .boss-name {
+      font-size: 0.95rem;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .boss-cap {
+      font-size: 0.74rem;
+      font-weight: 600;
+      color: var(--accent-cyan);
+    }
+
+    .tier-track {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+    }
+
+    .tier-step {
+      background: var(--bg-inset);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 6px 4px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      transition: border-color 0.2s ease, background-color 0.2s ease, opacity 0.2s ease;
+    }
+
+    .tier-step.is-current {
+      border-color: rgba(56, 189, 248, 0.7);
+      background: rgba(56, 189, 248, 0.1);
+    }
+
+    .tier-step.is-broken {
+      border-color: rgba(63, 185, 80, 0.55);
+      background: rgba(46, 160, 67, 0.12);
+    }
+
+    .tier-step-name {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .tier-step.is-broken .tier-step-name {
+      text-decoration: line-through;
+      color: var(--accent-green-bright);
+    }
+
+    .tier-step-cap {
+      font-size: 0.65rem;
+      color: var(--text-muted);
+    }
+
+    .tier-step.is-broken .tier-step-cap {
+      color: var(--accent-gold);
+      font-weight: 700;
+    }
+
+    .gauge-track.is-pulsing {
+      border-color: rgba(56, 189, 248, 0.75);
+      box-shadow: 0 0 14px rgba(56, 189, 248, 0.25);
     }
 
     .stage-copy {
@@ -682,18 +842,16 @@
     }
 
     @media (prefers-reduced-motion: reduce) {
-      .stage.is-shaking {
+      .stage.is-shaking,
+      .boss-icon-box.is-hit,
+      .boss-icon-box.is-shatter {
         animation: none;
       }
-      .gauge-track.is-pulsing {
-      border-color: rgba(56, 189, 248, 0.75);
-      box-shadow: 0 0 14px rgba(56, 189, 248, 0.25);
-    }
-
-    .gauge-fill {
+      .gauge-fill {
         transition: none;
       }
-      .confetti-layer {
+      .confetti-layer,
+      .shard-layer {
         display: none;
       }
     }
@@ -724,17 +882,47 @@
 
     <section id="game-card" class="card stage" aria-label="흔들기 게이지 게임">
       <div class="stage-hero">
-        <div id="phone-icon-wrap" class="phone-icon-wrap">
-          <svg class="phone-svg" viewBox="0 0 64 64" aria-hidden="true">
-            <rect x="20" y="10" width="24" height="44" rx="5" fill="none" stroke="#3fb950" stroke-width="3.5" />
-            <circle cx="32" cy="46" r="2.3" fill="#38bdf8" />
-            <path d="M12 23 L7 32 L12 41 M52 23 L57 32 L52 41"
-                  fill="none" stroke="#facc15" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" />
+        <div id="boss-icon-box" class="boss-icon-box">
+          <svg id="boss-svg-0" class="boss-svg" viewBox="0 0 64 64" aria-label="Meta 로고">
+            <path d="M18 42 C10 42 8 24 18 22 C26 20 30 34 32 34 C34 34 38 20 46 22 C56 24 54 42 46 42 C39 42 35 33 32 29 C29 33 25 42 18 42 Z"
+                  fill="none" stroke="#0866FF" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" />
           </svg>
+          <svg id="boss-svg-1" class="boss-svg is-hidden" viewBox="0 0 64 64" aria-label="Amazon 로고">
+            <path d="M22 36 L32 14 L42 36 M25 29 H39" fill="none" stroke="#f0f6fc" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" />
+            <path d="M14 43 Q32 54 50 42" fill="none" stroke="#FF9900" stroke-width="4.2" stroke-linecap="round" />
+            <path d="M45 39 L51 42 L48 48" fill="none" stroke="#FF9900" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+          <svg id="boss-svg-2" class="boss-svg is-hidden" viewBox="0 0 64 64" aria-label="Google 로고">
+            <path d="M48 22 A19 19 0 1 0 50 38 H34" fill="none" stroke="#4285F4" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round" />
+            <path d="M18 19 A19 19 0 0 1 48 22" fill="none" stroke="#EA4335" stroke-width="6.5" stroke-linecap="round" />
+            <path d="M13 36 A19 19 0 0 1 18 19" fill="none" stroke="#FBBC05" stroke-width="6.5" stroke-linecap="round" />
+            <path d="M47 43 A19 19 0 0 1 13 36" fill="none" stroke="#34A853" stroke-width="6.5" stroke-linecap="round" />
+          </svg>
+          <svg id="boss-svg-3" class="boss-svg is-hidden" viewBox="0 0 64 64" aria-label="Microsoft 로고">
+            <rect x="12" y="12" width="18" height="18" rx="2" fill="#F25022" />
+            <rect x="34" y="12" width="18" height="18" rx="2" fill="#7FBA00" />
+            <rect x="12" y="34" width="18" height="18" rx="2" fill="#00A4EF" />
+            <rect x="34" y="34" width="18" height="18" rx="2" fill="#FFB900" />
+          </svg>
+          <svg id="boss-svg-4" class="boss-svg is-hidden" viewBox="0 0 64 64" aria-label="Apple 로고">
+            <path d="M36 16 C39 11 43 9 43 9 C43 13 40 17 36 16 Z" fill="#3fb950" />
+            <path d="M32 21 C26 19 18 22 18 32 C18 43 24 52 29 52 C31 52 32 50 34 50 C36 50 37 52 39 52 C44 52 49 44 50 38 C44 36 43 27 48 24 C45 20 39 19 32 21 Z"
+                  fill="#f0f6fc" />
+          </svg>
+          <svg id="boss-crack" class="boss-crack" viewBox="0 0 64 64" aria-hidden="true">
+            <path d="M10 14 L26 28 L20 36 L34 44 L29 56 M48 12 L34 26 L42 35 L28 48"
+                  fill="none" stroke="#facc15" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+          <div id="shard-layer" class="shard-layer" aria-hidden="true"></div>
         </div>
         <div class="stage-copy">
-          <p id="stage-phrase" class="stage-phrase">폰을 흔들거나 아래 버튼을 눌러보세요!</p>
-          <p class="stage-sub">1초 이상 멈추면 게이지가 서서히 줄어듭니다.</p>
+          <div class="boss-meta">
+            <span id="boss-tier" class="boss-tier">Lv.1 / 5</span>
+            <span id="boss-name" class="boss-name">Meta</span>
+            <span id="boss-cap" class="boss-cap">시총 약 1.5조$</span>
+          </div>
+          <p id="stage-phrase" class="stage-phrase">흔들거나 탭해서 빅테크를 깨뜨리세요!</p>
+          <p class="stage-sub">시총 규모별 5단계 · 1초 이상 멈추면 게이지가 서서히 줄어듭니다.</p>
         </div>
       </div>
 
@@ -751,6 +939,29 @@
            aria-valuemax="100"
            aria-valuenow="0">
         <div id="gauge-fill" class="gauge-fill"></div>
+      </div>
+
+      <div id="tier-track" class="tier-track" aria-label="시총 규모별 빅테크 단계">
+        <div id="tier-step-0" class="tier-step is-current">
+          <span class="tier-step-name">Meta</span>
+          <span class="tier-step-cap">1.5조$</span>
+        </div>
+        <div id="tier-step-1" class="tier-step">
+          <span class="tier-step-name">Amazon</span>
+          <span class="tier-step-cap">2.1조$</span>
+        </div>
+        <div id="tier-step-2" class="tier-step">
+          <span class="tier-step-name">Google</span>
+          <span class="tier-step-cap">2.3조$</span>
+        </div>
+        <div id="tier-step-3" class="tier-step">
+          <span class="tier-step-name">Microsoft</span>
+          <span class="tier-step-cap">3.1조$</span>
+        </div>
+        <div id="tier-step-4" class="tier-step">
+          <span class="tier-step-name">Apple</span>
+          <span class="tier-step-cap">3.5조$</span>
+        </div>
       </div>
 
       <div class="telemetry">
@@ -822,7 +1033,17 @@
     (function () {
       'use strict';
 
+      var BIG_TECH_STAGES = [
+        { level: 1, name: 'Meta', cap: '약 1.5조$', shortCap: '1.5조$', minGauge: 0, breakAt: 20, color: '#0866FF' },
+        { level: 2, name: 'Amazon', cap: '약 2.1조$', shortCap: '2.1조$', minGauge: 20, breakAt: 40, color: '#FF9900' },
+        { level: 3, name: 'Google', cap: '약 2.3조$', shortCap: '2.3조$', minGauge: 40, breakAt: 60, color: '#4285F4' },
+        { level: 4, name: 'Microsoft', cap: '약 3.1조$', shortCap: '3.1조$', minGauge: 60, breakAt: 80, color: '#00A4EF' },
+        { level: 5, name: 'Apple', cap: '약 3.5조$', shortCap: '3.5조$', minGauge: 80, breakAt: 100, color: '#f0f6fc' }
+      ];
+
       var COMMIT_POOL = [
+        { type: 'feat', msg: 'feat: 시총 3.5조$ 빅테크까지 모두 격파하고 커밋 생성' },
+        { type: 'feat', msg: 'feat: 시총 규모별 5단계 빅테크 아이콘 깨짐 연출 추가' },
         { type: 'feat', msg: 'feat: 흔들기 게이지 100% 달성 커밋 생성기 구현' },
         { type: 'feat', msg: 'feat: 권한 없는 환경에서도 동작하는 버튼 대체 모드 추가' },
         { type: 'feat', msg: 'feat: 흔든 리듬에 맞춰 게이지가 반응하는 피드백 추가' },
@@ -855,7 +1076,26 @@
         sensorHint: document.getElementById('sensor-hint'),
         sensorBtn: document.getElementById('sensor-btn'),
         gameCard: document.getElementById('game-card'),
-        phoneIconWrap: document.getElementById('phone-icon-wrap'),
+        bossIconBox: document.getElementById('boss-icon-box'),
+        bossCrack: document.getElementById('boss-crack'),
+        shardLayer: document.getElementById('shard-layer'),
+        bossTier: document.getElementById('boss-tier'),
+        bossName: document.getElementById('boss-name'),
+        bossCap: document.getElementById('boss-cap'),
+        bossSvgs: [
+          document.getElementById('boss-svg-0'),
+          document.getElementById('boss-svg-1'),
+          document.getElementById('boss-svg-2'),
+          document.getElementById('boss-svg-3'),
+          document.getElementById('boss-svg-4')
+        ],
+        tierSteps: [
+          document.getElementById('tier-step-0'),
+          document.getElementById('tier-step-1'),
+          document.getElementById('tier-step-2'),
+          document.getElementById('tier-step-3'),
+          document.getElementById('tier-step-4')
+        ],
         stagePhrase: document.getElementById('stage-phrase'),
         gaugePercent: document.getElementById('gauge-percent'),
         gaugeTrack: document.getElementById('gauge-track'),
@@ -894,8 +1134,11 @@
         lastFrameAt: 0,
         shakeAnimTimer: 0,
         pulseAnimTimer: 0,
+        bossHitTimer: 0,
+        bossShatterTimer: 0,
         toastTimer: 0,
         probeTimer: 0,
+        brokenCount: 0,
         soundEnabled: true,
         audioCtx: null,
         motionAttached: false,
@@ -981,8 +1224,36 @@
         el.gaugeFill.classList.toggle('is-complete', state.isCompleted);
 
         el.gameCard.classList.toggle('is-complete', state.isCompleted);
-        el.phoneIconWrap.classList.toggle('is-active', rounded > 0 && !state.isCompleted);
-        el.phoneIconWrap.classList.toggle('is-complete', state.isCompleted);
+        el.bossIconBox.classList.toggle('is-active', rounded > 0 && !state.isCompleted);
+        el.bossIconBox.classList.toggle('is-complete', state.isCompleted);
+
+        var activeIdx = state.isCompleted
+          ? BIG_TECH_STAGES.length - 1
+          : Math.min(BIG_TECH_STAGES.length - 1, Math.floor(state.gauge / 20));
+        var activeBoss = BIG_TECH_STAGES[activeIdx];
+        var stageProgress = state.isCompleted ? 20 : (state.gauge - activeBoss.minGauge);
+        var isCracking = state.isCompleted || stageProgress >= 10;
+
+        el.bossTier.textContent = 'Lv.' + activeBoss.level + ' / ' + BIG_TECH_STAGES.length;
+        el.bossName.textContent = activeBoss.name;
+        el.bossCap.textContent = '시총 ' + activeBoss.cap;
+        el.bossCrack.classList.toggle('is-cracked', isCracking);
+
+        for (var b = 0; b < el.bossSvgs.length; b += 1) {
+          el.bossSvgs[b].classList.toggle('is-hidden', b !== activeIdx);
+          el.bossSvgs[b].classList.toggle('is-shattered', state.isCompleted && b === activeIdx);
+        }
+
+        for (var t = 0; t < el.tierSteps.length; t += 1) {
+          var stepEl = el.tierSteps[t];
+          var isBroken = t < state.brokenCount;
+          stepEl.classList.toggle('is-broken', isBroken);
+          stepEl.classList.toggle('is-current', !state.isCompleted && t === activeIdx);
+          var capNode = stepEl.querySelector('.tier-step-cap');
+          if (capNode) {
+            capNode.textContent = isBroken ? '깨짐!' : BIG_TECH_STAGES[t].shortCap;
+          }
+        }
 
         el.shakeCount.textContent = state.count + '회';
         el.elapsedTime.textContent = (state.elapsedMs / 1000).toFixed(1) + '초';
@@ -992,31 +1263,36 @@
         el.tapBtn.disabled = state.isCompleted;
 
         if (state.isCompleted) {
-          el.stagePhrase.textContent = '커밋 완성! 100% 게이지 달성!';
+          el.stagePhrase.textContent = '전 빅테크 격파! 커밋 메시지 완성!';
         } else if (rounded >= 80) {
-          el.stagePhrase.textContent = '거의 다 찼어요! 마지막 스퍼트!';
+          el.stagePhrase.textContent = activeBoss.name + '만 깨면 커밋 완성! 마지막 스퍼트!';
         } else if (rounded >= 40) {
-          el.stagePhrase.textContent = '좋아요! 리듬을 유지하세요!';
+          el.stagePhrase.textContent = activeBoss.name + ' 공략 중! 리듬을 유지하세요!';
         } else if (rounded > 0) {
-          el.stagePhrase.textContent = '에너지가 차오르고 있어요!';
+          el.stagePhrase.textContent = activeBoss.name + '에 금이 가고 있어요!';
         } else if (state.hasMotionSignal) {
-          el.stagePhrase.textContent = '휴대폰을 흔들거나 버튼을 탭하세요!';
+          el.stagePhrase.textContent = '휴대폰을 흔들거나 탭해 빅테크를 깨세요!';
         } else {
-          el.stagePhrase.textContent = '버튼을 탭하거나 흔들어 게이지를 채우세요!';
+          el.stagePhrase.textContent = '버튼을 탭하거나 흔들어 빅테크를 깨세요!';
         }
       }
 
       function triggerCardShake() {
         el.gameCard.classList.remove('is-shaking');
         el.gaugeTrack.classList.remove('is-pulsing');
+        el.bossIconBox.classList.remove('is-hit');
         void el.gameCard.offsetWidth;
         el.gameCard.classList.add('is-shaking');
         el.gaugeTrack.classList.add('is-pulsing');
+        el.bossIconBox.classList.add('is-hit');
         if (state.shakeAnimTimer) {
           window.clearTimeout(state.shakeAnimTimer);
         }
         if (state.pulseAnimTimer) {
           window.clearTimeout(state.pulseAnimTimer);
+        }
+        if (state.bossHitTimer) {
+          window.clearTimeout(state.bossHitTimer);
         }
         state.shakeAnimTimer = window.setTimeout(function () {
           el.gameCard.classList.remove('is-shaking');
@@ -1024,6 +1300,61 @@
         state.pulseAnimTimer = window.setTimeout(function () {
           el.gaugeTrack.classList.remove('is-pulsing');
         }, 180);
+        state.bossHitTimer = window.setTimeout(function () {
+          el.bossIconBox.classList.remove('is-hit');
+        }, 210);
+      }
+
+      function playShatterSound() {
+        if (!state.soundEnabled) {
+          return;
+        }
+        playTone(480, 0.06, 0.08, 0);
+        playTone(220, 0.12, 0.09, 0.04);
+      }
+
+      function triggerBossShatter(bossIndex) {
+        var boss = BIG_TECH_STAGES[bossIndex];
+        if (!boss) {
+          return;
+        }
+        el.bossIconBox.classList.remove('is-shatter');
+        void el.bossIconBox.offsetWidth;
+        el.bossIconBox.classList.add('is-shatter');
+        if (state.bossShatterTimer) {
+          window.clearTimeout(state.bossShatterTimer);
+        }
+        state.bossShatterTimer = window.setTimeout(function () {
+          el.bossIconBox.classList.remove('is-shatter');
+        }, 440);
+
+        playShatterSound();
+        if (navigator && typeof navigator.vibrate === 'function') {
+          try {
+            navigator.vibrate([25, 15, 45]);
+          } catch (err) {
+            // 진동 API 미지원 시 화면 효과로 대체
+          }
+        }
+
+        if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+          return;
+        }
+        el.shardLayer.replaceChildren();
+        for (var i = 0; i < 12; i += 1) {
+          var shard = document.createElement('div');
+          shard.className = 'shard-piece';
+          var angle = (Math.PI * 2 * i) / 12 + (getSecureRandomInt(30) - 15) * (Math.PI / 180);
+          var dist = 34 + getSecureRandomInt(28);
+          shard.style.setProperty('--sx', Math.round(Math.cos(angle) * dist) + 'px');
+          shard.style.setProperty('--sy', Math.round(Math.sin(angle) * dist) + 'px');
+          shard.style.setProperty('--srot', (getSecureRandomInt(360) - 180) + 'deg');
+          shard.style.setProperty('--shard-color', i % 3 === 0 ? '#facc15' : boss.color);
+          el.shardLayer.appendChild(shard);
+        }
+        window.setTimeout(function () {
+          el.shardLayer.replaceChildren();
+        }, 620);
       }
 
       function ensureAudioContext() {
@@ -1289,6 +1620,13 @@
 
         triggerCardShake();
 
+        var newlyBroken = Math.min(BIG_TECH_STAGES.length, Math.floor(state.gauge / 20));
+        if (newlyBroken > state.brokenCount) {
+          var shatteredIdx = newlyBroken - 1;
+          state.brokenCount = newlyBroken;
+          triggerBossShatter(shatteredIdx);
+        }
+
         if (state.gauge >= 100) {
           completeGame();
           return;
@@ -1537,6 +1875,7 @@
         stopDecayLoop();
         state.gauge = 0;
         state.count = 0;
+        state.brokenCount = 0;
         state.startedAt = 0;
         state.elapsedMs = 0;
         state.lastInputAt = 0;
@@ -1547,6 +1886,7 @@
 
         el.resultPanel.classList.add('is-hidden');
         el.confettiLayer.replaceChildren();
+        el.shardLayer.replaceChildren();
         el.copyToast.textContent = '';
         updateUI();
       }
