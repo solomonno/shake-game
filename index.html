@@ -1034,11 +1034,11 @@
       'use strict';
 
       var BIG_TECH_STAGES = [
-        { level: 1, name: 'Meta', cap: '약 1.5조$', shortCap: '1.5조$', minGauge: 0, breakAt: 20, color: '#0866FF' },
-        { level: 2, name: 'Amazon', cap: '약 2.1조$', shortCap: '2.1조$', minGauge: 20, breakAt: 40, color: '#FF9900' },
-        { level: 3, name: 'Google', cap: '약 2.3조$', shortCap: '2.3조$', minGauge: 40, breakAt: 60, color: '#4285F4' },
-        { level: 4, name: 'Microsoft', cap: '약 3.1조$', shortCap: '3.1조$', minGauge: 60, breakAt: 80, color: '#00A4EF' },
-        { level: 5, name: 'Apple', cap: '약 3.5조$', shortCap: '3.5조$', minGauge: 80, breakAt: 100, color: '#f0f6fc' }
+        { level: 1, name: 'Meta', cap: '약 1.5조$', shortCap: '1.5조$', powerScale: 1.0, color: '#0866FF' },
+        { level: 2, name: 'Amazon', cap: '약 2.1조$', shortCap: '2.1조$', powerScale: 0.88, color: '#FF9900' },
+        { level: 3, name: 'Google', cap: '약 2.3조$', shortCap: '2.3조$', powerScale: 0.78, color: '#4285F4' },
+        { level: 4, name: 'Microsoft', cap: '약 3.1조$', shortCap: '3.1조$', powerScale: 0.68, color: '#00A4EF' },
+        { level: 5, name: 'Apple', cap: '약 3.5조$', shortCap: '3.5조$', powerScale: 0.58, color: '#f0f6fc' }
       ];
 
       var COMMIT_POOL = [
@@ -1136,9 +1136,12 @@
         pulseAnimTimer: 0,
         bossHitTimer: 0,
         bossShatterTimer: 0,
+        bannerTimer: 0,
         toastTimer: 0,
         probeTimer: 0,
+        stageIndex: 0,
         brokenCount: 0,
+        stageBanner: '',
         soundEnabled: true,
         audioCtx: null,
         motionAttached: false,
@@ -1229,10 +1232,9 @@
 
         var activeIdx = state.isCompleted
           ? BIG_TECH_STAGES.length - 1
-          : Math.min(BIG_TECH_STAGES.length - 1, Math.floor(state.gauge / 20));
+          : Math.min(BIG_TECH_STAGES.length - 1, state.stageIndex);
         var activeBoss = BIG_TECH_STAGES[activeIdx];
-        var stageProgress = state.isCompleted ? 20 : (state.gauge - activeBoss.minGauge);
-        var isCracking = state.isCompleted || stageProgress >= 10;
+        var isCracking = state.isCompleted || state.gauge >= 50;
 
         el.bossTier.textContent = 'Lv.' + activeBoss.level + ' / ' + BIG_TECH_STAGES.length;
         el.bossName.textContent = activeBoss.name;
@@ -1259,21 +1261,23 @@
         el.elapsedTime.textContent = (state.elapsedMs / 1000).toFixed(1) + '초';
         el.inputMode.textContent = state.lastInputSource;
 
-        el.resetBtn.disabled = rounded === 0 && state.count === 0 && !state.isCompleted;
+        el.resetBtn.disabled = rounded === 0 && state.count === 0 && state.brokenCount === 0 && !state.isCompleted;
         el.tapBtn.disabled = state.isCompleted;
 
         if (state.isCompleted) {
           el.stagePhrase.textContent = '전 빅테크 격파! 커밋 메시지 완성!';
-        } else if (rounded >= 80) {
-          el.stagePhrase.textContent = activeBoss.name + '만 깨면 커밋 완성! 마지막 스퍼트!';
+        } else if (state.stageBanner) {
+          el.stagePhrase.textContent = state.stageBanner;
+        } else if (rounded >= 75) {
+          el.stagePhrase.textContent = activeBoss.name + ' 곧 깨집니다! 조금만 더!';
         } else if (rounded >= 40) {
-          el.stagePhrase.textContent = activeBoss.name + ' 공략 중! 리듬을 유지하세요!';
-        } else if (rounded > 0) {
           el.stagePhrase.textContent = activeBoss.name + '에 금이 가고 있어요!';
+        } else if (rounded > 0) {
+          el.stagePhrase.textContent = activeBoss.name + ' 타격 중! 100%까지 채우세요!';
         } else if (state.hasMotionSignal) {
-          el.stagePhrase.textContent = '휴대폰을 흔들거나 탭해 빅테크를 깨세요!';
+          el.stagePhrase.textContent = '휴대폰을 흔들거나 탭해 ' + activeBoss.name + '를 깨세요!';
         } else {
-          el.stagePhrase.textContent = '버튼을 탭하거나 흔들어 빅테크를 깨세요!';
+          el.stagePhrase.textContent = '버튼을 탭하거나 흔들어 ' + activeBoss.name + '를 깨세요!';
         }
       }
 
@@ -1585,7 +1589,7 @@
         }
 
         if (now - state.lastInputAt > 1000 && dtSec > 0) {
-          state.gauge = Math.max(0, state.gauge - 5 * dtSec);
+          state.gauge = Math.max(0, state.gauge - 4 * dtSec);
         }
 
         updateUI();
@@ -1604,31 +1608,51 @@
         }
       }
 
-      function addProgress(amount, sourceLabel) {
+      function addProgress(baseAmount, sourceLabel) {
         if (state.isCompleted) {
           return;
         }
         var now = performance.now();
-        if (state.startedAt === 0 || state.gauge === 0) {
+        if (state.startedAt === 0) {
           state.startedAt = now;
           state.elapsedMs = 0;
         }
+        var currentBoss = BIG_TECH_STAGES[state.stageIndex] || BIG_TECH_STAGES[0];
+        var scaledGain = Math.max(2.2, baseAmount * currentBoss.powerScale);
+
         state.lastInputAt = now;
         state.count += 1;
         state.lastInputSource = sourceLabel;
-        state.gauge = Math.min(100, state.gauge + amount);
+        state.gauge = Math.min(100, state.gauge + scaledGain);
 
         triggerCardShake();
 
-        var newlyBroken = Math.min(BIG_TECH_STAGES.length, Math.floor(state.gauge / 20));
-        if (newlyBroken > state.brokenCount) {
-          var shatteredIdx = newlyBroken - 1;
-          state.brokenCount = newlyBroken;
-          triggerBossShatter(shatteredIdx);
-        }
-
         if (state.gauge >= 100) {
-          completeGame();
+          var defeatedIdx = state.stageIndex;
+          state.brokenCount = defeatedIdx + 1;
+          triggerBossShatter(defeatedIdx);
+
+          if (defeatedIdx >= BIG_TECH_STAGES.length - 1) {
+            state.stageBanner = '';
+            completeGame();
+            return;
+          }
+
+          var defeatedBoss = BIG_TECH_STAGES[defeatedIdx];
+          state.stageIndex = defeatedIdx + 1;
+          var nextBoss = BIG_TECH_STAGES[state.stageIndex];
+          state.gauge = 0;
+          state.stageBanner = defeatedBoss.name + ' 격파! 다음 목표: ' + nextBoss.name + ' (' + nextBoss.cap + ')';
+          if (state.bannerTimer) {
+            window.clearTimeout(state.bannerTimer);
+          }
+          state.bannerTimer = window.setTimeout(function () {
+            state.stageBanner = '';
+            updateUI();
+          }, 1400);
+
+          stopDecayLoop();
+          updateUI();
           return;
         }
 
@@ -1643,12 +1667,12 @@
         }
         var now = performance.now();
         if (now - state.lastTapAt <= 350) {
-          state.tapCombo = Math.min(3, state.tapCombo + 1);
+          state.tapCombo = Math.min(2, state.tapCombo + 1);
         } else {
           state.tapCombo = 0;
         }
         state.lastTapAt = now;
-        addProgress(7 + state.tapCombo, state.hasMotionSignal ? '모션/버튼' : '버튼');
+        addProgress(4.5 + state.tapCombo * 0.8, state.hasMotionSignal ? '모션/버튼' : '버튼');
       }
 
       function handleDeviceMotion(event) {
@@ -1706,7 +1730,7 @@
         var now = performance.now();
         if (magnitude >= threshold && now - state.lastShakeAt >= 120) {
           state.lastShakeAt = now;
-          var gain = Math.min(12, Math.max(6, Math.round(magnitude * 0.55)));
+          var gain = Math.min(8, Math.max(4, Math.round(magnitude * 0.38)));
           addProgress(gain, '흔들기');
         }
       }
@@ -1873,9 +1897,15 @@
 
       function resetGame() {
         stopDecayLoop();
+        if (state.bannerTimer) {
+          window.clearTimeout(state.bannerTimer);
+          state.bannerTimer = 0;
+        }
         state.gauge = 0;
         state.count = 0;
+        state.stageIndex = 0;
         state.brokenCount = 0;
+        state.stageBanner = '';
         state.startedAt = 0;
         state.elapsedMs = 0;
         state.lastInputAt = 0;
