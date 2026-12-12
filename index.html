@@ -273,20 +273,9 @@
       gap: 16px;
     }
 
-    .stage.is-shaking {
-      animation: card-shake 0.24s cubic-bezier(0.36, 0.07, 0.19, 0.97);
-    }
-
     .stage.is-complete {
       border-color: rgba(63, 185, 80, 0.65);
       box-shadow: 0 0 0 1px rgba(63, 185, 80, 0.25), var(--shadow-card);
-    }
-
-    @keyframes card-shake {
-      0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg); }
-      20% { transform: translate3d(-4px, -2px, 0) rotate(-1.2deg); }
-      45% { transform: translate3d(5px, 2px, 0) rotate(1.3deg); }
-      70% { transform: translate3d(-3px, 1px, 0) rotate(-0.7deg); }
     }
 
     .stage-hero {
@@ -491,8 +480,12 @@
 
     .stage-phrase {
       margin: 0;
-      font-size: 0.98rem;
+      font-size: 0.96rem;
       font-weight: 700;
+      line-height: 1.4;
+      min-height: 2.8em;
+      display: flex;
+      align-items: center;
       color: var(--text);
     }
 
@@ -842,7 +835,6 @@
     }
 
     @media (prefers-reduced-motion: reduce) {
-      .stage.is-shaking,
       .boss-icon-box.is-hit,
       .boss-icon-box.is-shatter {
         animation: none;
@@ -1282,25 +1274,17 @@
       }
 
       function triggerCardShake() {
-        el.gameCard.classList.remove('is-shaking');
         el.gaugeTrack.classList.remove('is-pulsing');
         el.bossIconBox.classList.remove('is-hit');
-        void el.gameCard.offsetWidth;
-        el.gameCard.classList.add('is-shaking');
+        void el.bossIconBox.offsetWidth;
         el.gaugeTrack.classList.add('is-pulsing');
         el.bossIconBox.classList.add('is-hit');
-        if (state.shakeAnimTimer) {
-          window.clearTimeout(state.shakeAnimTimer);
-        }
         if (state.pulseAnimTimer) {
           window.clearTimeout(state.pulseAnimTimer);
         }
         if (state.bossHitTimer) {
           window.clearTimeout(state.bossHitTimer);
         }
-        state.shakeAnimTimer = window.setTimeout(function () {
-          el.gameCard.classList.remove('is-shaking');
-        }, 250);
         state.pulseAnimTimer = window.setTimeout(function () {
           el.gaugeTrack.classList.remove('is-pulsing');
         }, 180);
